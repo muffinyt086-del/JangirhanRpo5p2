@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Все объявления — KaspiBoard{% endblock %}
+
+{% block content %}
+
+{% if banners %}
+<div id="bannerCarousel" class="carousel slide mb-4 rounded-4 overflow-hidden" style="box-shadow:var(--shadow);" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <a href="{{ banner.link }}" target="_blank">
+                <img src="{{ banner.image.url }}" class="d-block w-100" style="height:220px;object-fit:cover;" alt="{{ banner.title }}">
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+</div>
+{% endif %}
+
+<div class="search-wrap mb-4">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" class="search-input flex-grow-1" placeholder="🔍 Поиск объявлений..." value="{{ request.GET.q }}" style="min-width:200px;">
+        <select name="sort" class="search-select" style="width:200px;">
+            <option value="">Сначала новые</option>
+            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Сначала дешевые</option>
+            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Сначала дорогие</option>
+            <option value="free" {% if request.GET.sort == 'free' %}selected{% endif %}>Только бесплатные</option>
+        </select>
+        <button type="submit" class="btn btn-danger px-4" style="border-radius:10px!important;">Найти</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-3 col-md-4">
+        <div class="card p-0 mb-4">
+            <div class="list-group sidebar-list rounded-4 overflow-hidden">
+                <a href="{% url 'ad_list' %}" class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">
+                    🌍 Все категории
+                </a>
+                {% for cat in categories %}
+                <a href="{% url 'category_list' cat.slug %}" class="list-group-item list-group-item-action {% if current_category == cat.slug %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9 col-md-8">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+            {% for ad in page_obj %}
+            <div class="col">
+                <div class="card h-100 {% if ad.is_top %}vip-card{% endif %}" style="position:relative;">
+                    {% if ad.is_top %}
+                    <div style="position:absolute;top:10px;left:10px;z-index:2;">
+                        <span class="vip-badge">⭐ VIP</span>
+                    </div>
+                    {% endif %}
+                    {% if ad.image %}
+                    <img src="{{ ad.image.url }}" style="height:190px;object-fit:cover;width:100%;" alt="{{ ad.title }}">
+                    {% else %}
+                    <div class="img-placeholder">📷</div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column p-3">
+                        <p class="mb-1" style="font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">{{ ad.category.name }}</p>
+                        <h6 class="mb-2" style="line-height:1.4;font-weight:600;">
+                            <a href="{% url 'ad_detail' ad.uuid %}" class="text-dark text-decoration-none stretched-link">{{ ad.title }}</a>
+                        </h6>
+                        <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                            <span class="price-tag {% if ad.price == 0 %}price-free{% endif %}">
+                                {% if ad.price == 0 %}Даром{% else %}{{ ad.price }} ₸{% endif %}
+                            </span>
+                            <span style="font-size:12px;color:var(--muted);">{{ ad.city.name }}</span>
+                        </div>
+                        <p style="font-size:11px;color:var(--muted);margin-top:6px;margin-bottom:0;">{{ ad.created_at|date:"d M, H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div style="font-size:56px;">😔</div>
+                <h5 class="text-muted mt-3">Ничего не найдено</h5>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="text-center mt-5">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&{{ query_params }}" class="page-btn">← Назад</a>
+            {% endif %}
+            <span class="page-btn active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&{{ query_params }}" class="page-btn">Вперед →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Удалить объявление{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card text-center">
+            <div class="card-body p-5">
+                <div style="font-size:56px;margin-bottom:16px;">🗑️</div>
+                <h3 class="fw-bold mb-2">Удалить объявление?</h3>
+                <p style="color:var(--muted);">«{{ ad.title }}» будет удалено без возможности восстановления.</p>
+                <form method="post" class="d-flex gap-3 mt-4 justify-content-center">
+                    {% csrf_token %}
+                    <a href="{% url 'ad_detail' ad.uuid %}" class="btn btn-light px-4 py-2">Отмена</a>
+                    <button type="submit" class="btn btn-danger px-4 py-2">Да, удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
